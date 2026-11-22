@@ -1,0 +1,23 @@
+# Visual Studio / MSBuild
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# Build outputs of the NEW C++ projects (tracked Backend\x64 artifacts are intentionally untouched)
+Bridge/**/x64/
+Bridge/**/ipch/
+Bridge/**/*.recipe
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Package managers (deps are vendored under Frontend/Web/vendor — do not ignore them)
+node_modules/
