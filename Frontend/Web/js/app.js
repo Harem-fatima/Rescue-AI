@@ -60,13 +60,7 @@
       try { bridgeOk = await RABridge.probe(); } catch { bridgeOk = false; }
     }
     RAState.bridgeOk = bridgeOk;
-    RAu.updateBridgeChrome();
-
-    if (!nativePresent || !bridgeOk) {
-      document.getElementById('bridge-down-overlay').hidden = nativePresent ? true : false;
-      // If native is present but probe failed, keep overlay visible too
-      if (nativePresent && !bridgeOk) document.getElementById('bridge-down-overlay').hidden = false;
-    }
+    RAu.updateBridgeChrome();   // shows the bridge-down overlay whenever the C++ core isn't answering
 
     document.getElementById('bridge-down-reload')?.addEventListener('click', async () => {
       const ok = await RABridge.probe();

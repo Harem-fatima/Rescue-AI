@@ -103,7 +103,7 @@ const RAu = {
 
   updateBridgeChrome() {
     const overlay = document.getElementById('bridge-down-overlay');
-    if (overlay) overlay.hidden = RAState.bridgeOk || !RABridge.isNative();
+    if (overlay) overlay.hidden = RAState.bridgeOk;  // show whenever the C++ bridge isn't answering
     const versionEl = document.getElementById('side-backend-version');
     if (versionEl) versionEl.textContent = RAState.bridgeOk ? 'C++ core · online' : 'bridge offline';
     const ledText = document.getElementById('side-backend-version');
