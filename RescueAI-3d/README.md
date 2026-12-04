@@ -1,94 +1,141 @@
-# RescueAI: 3D Emergency Operations Centre
+# RescueAI — Intelligent Disaster Response Management System
 
-A C++ emergency-response backend (max-heap priority queue, linked-list arrival queue, Dijkstra routing, team assignment)
-with a full-screen 3D command-centre interface for Faisalabad.
+RescueAI is a C++-based disaster-response management project for a simulated Faisalabad city network. It combines data structures and graph algorithms in the backend with a browser-based 3D emergency operations interface.
 
-## Run it
-1. Build and run the C++ project in `backend/` (Visual Studio: open the solution and press **F5**). It serves the frontend itself.
-2. Open **http://localhost:8080** (the program may open it for you).
-3. The map tiles (OpenFreeMap) and street routing (OSRM) need an internet connection.
+The system is designed for academic demonstration. It manages simulated emergency reports, prioritises incidents, finds routes through a weighted city graph, and assigns available response teams.
 
-Do not open `frontend/index.html` as a file; it must be served by the C++ program.
+## Project Structure
 
-## What you see
-The 3D city fills the screen. Everything else floats at the edges, stays compact, and expands on hover or click.
+```text
+RescueAI-3d/
+├── backend/
+│   ├── RescueAI.sln
+│   └── Rescue-ai/
+│       ├── main.cpp
+│       ├── RescueAI.h
+│       ├── RescueAI.cpp
+│       ├── Emergency.h
+│       ├── EmergencyQueue.h
+│       ├── EmergencyQueue.cpp
+│       ├── CityGraph.h
+│       ├── Helpers.cpp
+│       ├── RescueAIApi.cpp
+│       ├── ApiServer.h
+│       ├── ApiServer.cpp
+│       └── httplib.h
+├── frontend/
+│   ├── index.html
+│   ├── css/
+│   ├── js/
+│   ├── data/
+│   ├── fonts/
+│   └── vendor/
+├── .gitignore
+└── README.md
+```
 
-| Corner | Contents |
-|---|---|
-| Top bar | RescueAI, live operational status, current time, C++ backend status (with latency), search, Command button |
-| Top left | Active emergencies: count, severity dots, priority list ranked by the C++ heap, `+` to register |
-| Top right | Day / Evening / Night, sound toggle, settings (lighting slider, volume, simulation speed, layers) |
-| Bottom left | Rescue units, active missions with live progress and ETA, Mission View / Follow buttons |
-| Bottom right | Radar overview (real locations, roads, incidents, units, routes), camera modes, map controls |
+## Main Features
 
-**Command** opens the full command centre on demand: Overview and statistics, Incidents (max-heap, linked-list queue, filters),
-Units, Routes (Dijkstra planner, BFS/DFS explorer), Timeline, and Simulation tools.
+- Register and manage emergency reports.
+- Support seven emergency categories and five severity levels.
+- Assign report IDs beginning from 1001.
+- Maintain an arrival-order linked-list queue.
+- Use an array-based max-heap to prioritise higher-severity emergencies, with earlier reports taking precedence when severity is equal.
+- Represent the simulated Faisalabad road network using an adjacency-list graph.
+- Explore the graph using Breadth-First Search (BFS) and Depth-First Search (DFS).
+- Calculate shortest paths and distances using Dijkstra's algorithm.
+- Compare available response teams and assign the nearest suitable team according to the backend's routing result.
+- Track report and team status, and complete assigned emergencies.
+- Display backend state and operations through a 3D browser interface.
 
-### Emergencies on the map
-A pin drops at the incident, the ground blinks with a soft red footprint, radar rings expand and a faint beacon rises.
-Severity 1 to 5 uses a colour ramp (amber to crimson), a number tag, more rings and faster pulsing. Hover or select a pin for ID, severity,
-type, location and description. Pins that would overlap fan out with a dashed tether to the true spot. Once a unit is assigned the alarm calms; on scene it settles to a low glow.
+## Technology Stack
 
-### Dispatch and Mission View
-**Dispatch** calls the C++ backend, which compares every free team with Dijkstra and sends the nearest. The 3D vehicle then drives the
-road geometry for that Dijkstra path (the stops come from C++, the street shape between them from OSRM), with rounded corners, body roll, headlights and emergency lights that wash the road.
-On arrival the backend is told (`arrived`), and the incident is resolved (`resolved`) automatically or with the Resolve button.
+### Backend
+- C++
+- C++17
+- Visual Studio solution and project
+- Data structures implemented in the project source
+- `cpp-httplib` single-header library for the local HTTP server
 
-Select an incident and choose **Mission view** (or press `M`). Camera modes: **Follow**, **Street**, **Aerial**, **Top-down**, or **Free**.
-On a pending incident, Mission View orbits the scene and switches to the vehicle the moment you dispatch. Esc exits. Dragging the map hands you free control.
+### Frontend
+- HTML
+- CSS
+- JavaScript modules
+- Three.js for 3D scene elements
+- MapLibre GL JS for the interactive map
 
-### Sound
-All audio is synthesised live (Web Audio): there are no sound files, so nothing to license and no paths to break.
-A siren plays only while a unit is driving to an incident, one voice at a time, louder when the camera is near it. New emergencies get a short quiet
-notification (urgent only for severity 4 and 5). Separate cues for dispatch, arrival and resolution. One global toggle plus volume. Browsers keep audio locked until your first click or key press.
+The frontend files and required vendor libraries are included in this repository.
 
-## What is real and what is simulated
-- **Real (C++ backend):** every report, both queues, the heap, Dijkstra paths and distances, team assignment, statuses, the event log.
-- **Demo tools:** scenarios and the live feed invent incidents and send them to the real backend. They are tagged `[SIM]` inside the report description and shown with a SIM badge, even after reload. Autopilot and auto-resolve are also demo settings (Command > Simulation).
-- **Visual only:** vehicles drive faster than real life (the real-world ETA is shown next to it), on-scene work time, and the **ambient traffic**, which is decorative cars that are not backend data (switch off in Settings > Layers).
-- Shadows are an approximation (translucent offset footprints); MapLibre cannot cast real shadows. Building heights come from OpenStreetMap, so areas without height data look uniformly low.
-- The backend knows 8 places. Emergencies sit at or near those places, offset a few metres so several at one place stay separate.
-- There is no weather data source, so there are no weather controls.
+## How the Frontend Connects to the Backend
 
-## Layout
-- `backend/`: C++ (unchanged)
-- `frontend/js/main.js`: controller (state polling, dispatch, trips, camera, audio hooks)
-- `frontend/js/hud.js`, `ui.js`: corner widgets, inspector, mission HUD, command-centre tabs
-- `frontend/js/camera.js`: camera director (Mission View modes)
-- `frontend/js/scene3d.js`, `vehicles.js`, `effects.js`: three.js layer (vehicles, incident effects, ambient traffic)
-- `frontend/js/mapstyle.js`: map style, day / evening / night palettes, night street glow, shadows
-- `frontend/js/audio.js`, `minimap.js`: sound engine, radar
-- `frontend/data/`: locations and demo scenarios
+The C++ application starts a local HTTP server. The server exposes API endpoints and also serves the frontend files. JavaScript calls these endpoints through `frontend/js/api.js`.
 
-## Version 2 additions (everything above still works)
+The browser interface therefore displays and updates data returned by the C++ backend; the core emergency records, priority handling, graph traversal, shortest-path calculations and team assignment are handled by the backend.
 
-**Look:** a blue "digital twin" city: deep-navy ground, glowing cyan streets and building outlines, blue glass panels. Day, Evening and Night keep the same blue identity; red and orange are reserved for emergencies. The app starts at night.
+The server binds to `127.0.0.1` and uses port `8080` by default.
 
-**Cinematic intro:** an energy ball races through a glowing tunnel, becomes a ring that opens like doors, RESCUE appears, then "Every Second Matters. Every Life Counts.", then a flash into the system. Click **Enter system** (this click also satisfies the browser's audio rule). **Skip intro** is always visible; tick "Skip the intro next time", or switch it off or replay it under Settings.
+## Requirements
 
-**Main navigation (bottom dock):**
-| Section | What it does |
-|---|---|
-| Rescue Units | All teams with ID, base, live status (Available or Busy), assigned incidents, jobs done, crew and vehicle. **Add new team** goes to the backend. Crew and vehicle notes are saved in this browser only (the backend has no such fields). |
-| Incidents | Register, filter by type, status and severity, view history, dispatch, resolve. Critical incidents trigger a soft red edge pulse, a klaxon alert and a notification. |
-| Shortest Path | Pick start and destination (or click an active incident) and get the route from the C++ Dijkstra function, drawn as a glowing blue line with distance and an estimated time at an assumed speed. |
-| Dispatch Centre | 1) choose an incident, 2) see every team's real Dijkstra distance to it, 3) dispatch, then watch missions and the dispatch history. |
-| Analytics | Totals, resolution rate, fleet utilisation, team utilisation, response times that the backend records. |
-| Scan city | A blue beam sweeps the city and lights up buildings it passes (also in Settings). |
+- Windows
+- Visual Studio 2022 with the **Desktop development with C++** workload
+- A C++17-capable MSVC toolset (the project is configured for v143)
+- A modern web browser
+- Internet access for externally hosted map tiles and road-routing services used by the visual interface
 
-**Sound:** one engine for the whole app. Background cinematic music keeps playing across every panel (music volume, effects volume, master volume and a music switch in Settings, plus the speaker button). Click sounds, critical alert (music ducks under it, one alert at a time), dispatch, arrival and resolved cues, siren, and an engine hum for the vehicle the camera is on. All synthesised in the browser, so there are no sound files to license or lose.
+## Run the Project
 
-**Notifications:** the bell keeps a list of new emergencies, dispatches, arrivals and resolutions.
+1. Extract the project folder.
+2. Open `backend/RescueAI.sln` in Visual Studio.
+3. Select the **x64** platform and **Debug** configuration (or another configured build).
+4. Build the solution.
+5. Start the `Rescue-ai` project.
+6. The program starts the local backend server and, on Windows, attempts to open the browser.
+7. If the browser does not open automatically, visit:
 
-**Settings:** audio, scanning mode, reduce animation, intro on startup and replay, simulation speed, layers and an About note.
+   `http://127.0.0.1:8080/`
 
-### What the backend does not support (so the interface does not pretend to)
-- Choosing which team to dispatch: the C++ code always sends the nearest available team. The Dispatch Centre shows who that will be and why.
-- Editing, removing or setting teams offline, and team members or vehicles: no such functions or fields. Crew and vehicle notes are local to the browser and labelled so.
-- Comparing several routes between the same two places: the backend returns one shortest path. The Dispatch Centre compares teams instead.
-- Live vehicle tracking: movement is a simulation along the backend's route.
+Keep the console window running while using the interface. Closing it stops the backend server.
 
-## Fixed in this version
-- The 3D layer used a MapLibre matrix that is wrong for the bundled MapLibre 5.24, so vehicles, incident effects and ambient traffic were drawn off-screen. It now uses `defaultProjectionData.mainMatrix`.
-- Dispatch could start the same trip twice (a race with the polling restore); the event log showed `enroute` twice.
-- Panels rebuilt their DOM on every poll, which could swallow a click; unchanged HTML is now skipped.
+**Important:** Do not open `frontend/index.html` directly as a local file. Open the address served by the C++ application so that API requests work correctly.
+
+### Optional command-line modes
+
+The executable supports these options:
+
+- `--console` — run the original text-menu interface instead of the web command centre.
+- `--port N` — use a different local port, for example `--port 8081`.
+- `--web DIR` — specify the frontend directory if automatic detection does not find it.
+- `--no-browser` — start the server without automatically opening a browser.
+
+## City Network and Simulation
+
+The backend models eight named Faisalabad locations. The frontend uses the corresponding location list and coordinates to place the map interface.
+
+This is an academic simulation, not a connection to a real emergency dispatch authority. Emergency reports, rescue-team availability, dispatch operations and vehicle movement are simulated.
+
+Some map information is supplied by external map and routing services. The visual road geometry used for vehicle animation may differ from the weighted graph edges and distances used by the C++ Dijkstra implementation. The backend's graph path and distance are the algorithmic result; the animated road movement is a visual representation.
+
+The project also includes demonstration scenarios and optional simulation tools. Incidents generated by these tools are demo data and should not be presented as real emergency calls.
+
+## Important Implementation Notes
+
+- The linked-list queue represents report arrival order.
+- The max-heap is used for severity-based priority processing.
+- The adjacency-list graph stores the simulated city connections and edge weights.
+- BFS and DFS provide graph traversal.
+- Dijkstra calculates a shortest path in the weighted backend graph.
+- The backend chooses the nearest available team according to its Dijkstra distance calculation; the interface displays the comparison and result.
+- The browser interface includes visual and presentation features that are not themselves DSA algorithms.
+
+## Academic Demonstration
+
+For a viva or project demonstration, it is useful to explain the project in two parts:
+
+1. **C++ backend:** emergency data model, linked-list queue, max-heap, graph representation, BFS, DFS, Dijkstra, team assignment, and memory management.
+2. **Frontend and API:** how the local C++ server exposes operations, how JavaScript requests backend data, and how the interface visualises reports, routes and response teams.
+
+## License and Third-Party Components
+
+This project includes third-party frontend and server libraries in the `frontend/vendor/` and backend source folders. Refer to the accompanying license files and notices before redistributing those components.
+
+Project source code and third-party dependencies may have different license terms.
