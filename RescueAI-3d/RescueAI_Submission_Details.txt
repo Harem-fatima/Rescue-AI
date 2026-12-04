@@ -1,0 +1,15 @@
+RESCUEAI – INTELLIGENT DISASTER RESPONSE MANAGEMENT SYSTEM
+DSA FINAL PROJECT
+
+GROUP MEMBERS
+1. Harem Fatima — 25F-0049
+2. Nazifa Sarwar _ 25f-0123
+
+PROJECT TITLE
+RescueAI – Intelligent Disaster Response Management System
+
+GITHUB REPOSITORY LINK
+https://github.com/Harem-fatima/Rescue-AI.git
+
+
+
