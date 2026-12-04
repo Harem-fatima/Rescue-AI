@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RescueAI — Emergency Operations Centre</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script src="vendor/maplibre-gl.js"></script>
+</head>
+<body>
+<div id="app" class="booting">
+  <div id="map" aria-label="3D map of Faisalabad"></div>
+  <div id="vignette"></div>
+
+  <!-- TOP BAR: brand, live operational status, current time, backend connection -->
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark"></span><span class="brand-name">RescueAI</span><span class="brand-sub">Emergency Operations Centre</span></div>
+    <div class="tb-mid">
+      <div id="ops" class="ops calm"><i></i><span id="ops-text">Starting…</span></div>
+      <div class="clock"><span id="clock-time">--:--:--</span><span id="clock-date"></span></div>
+    </div>
+    <div class="tb-right">
+      <div class="search" id="search-wrap"><button class="icon-btn" id="search-btn" aria-label="Search"></button><input id="search" type="search" placeholder="Search incident, place or unit" autocomplete="off"><div id="search-results" hidden></div></div>
+      <button class="icon-btn bell" id="bell" aria-label="Notifications" title="Notifications"></button>
+      <button class="chip-btn" data-act="open-drawer" data-k="overview" id="cmd-btn"></button>
+      <div class="status" id="backend-status"><i></i><span>Connecting…</span></div>
+    </div>
+  </header>
+
+  <div id="notif-panel" class="glass" hidden></div>
+  <div id="alert-edge"></div>
+
+  <!-- TOP LEFT: active emergencies -->
+  <section id="w-emerg" class="widget pos-tl"></section>
+
+  <!-- TOP RIGHT: environment, sound, settings -->
+  <section id="w-env" class="widget pos-tr">
+    <div class="env-row glass">
+      <div class="seg" id="tod-seg" role="group" aria-label="Time of day">
+        <button data-tod="day" title="Day" aria-label="Day"></button><button data-tod="dusk" title="Evening" aria-label="Evening"></button><button data-tod="night" title="Night" aria-label="Night"></button>
+      </div>
+      <button class="icon-btn" id="btn-sound" title="Sound on/off" aria-label="Toggle sound"></button>
+      <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings"></button>
+    </div>
+    <div id="settings" class="popover glass" hidden>
+      <div class="pop-sec">
+        <div class="pop-h">Lighting <span class="num" id="hour-read">17:30</span></div>
+        <input id="tod" type="range" min="0" max="24" step="0.25" value="17.5" aria-label="Hour of day for lighting">
+        <label class="toggle"><span>Animate day / night cycle</span><span class="sw"><input type="checkbox" id="tod-cycle"><i></i></span></label>
+      </div>
+      <div class="pop-sec">
+        <div class="pop-h">Audio</div>
+        <label class="toggle"><span>Sound<small>Master switch (also the speaker button)</small></span><span class="sw"><input type="checkbox" id="snd-on"><i></i></span></label>
+        <label class="toggle"><span>Background music</span><span class="sw"><input type="checkbox" id="mus-on"><i></i></span></label>
+        <div class="slider"><span>Master</span><input id="vol" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Master volume"></div>
+        <div class="slider"><span>Music</span><input id="mus-vol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Music volume"></div>
+        <div class="slider"><span>Effects</span><input id="sfx-vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Effects volume"></div>
+      </div>
+      <div class="pop-sec">
+        <div class="pop-h">Display and animation</div>
+        <label class="toggle"><span>Scanning mode<small>Blue beam sweeps the city</small></span><span class="sw"><input type="checkbox" id="scan-on"><i></i></span></label>
+        <label class="toggle"><span>Reduce animation<small>Calmer pins, no scan, no ambient traffic</small></span><span class="sw"><input type="checkbox" id="reduce"><i></i></span></label>
+        <label class="toggle"><span>Play intro at startup</span><span class="sw"><input type="checkbox" id="intro-on" checked><i></i></span></label>
+        <button class="btn sm" data-act="replay-intro" id="replay-intro" style="margin-top:6px">Replay intro</button>
+      </div>
+      <div class="pop-sec">
+        <div class="pop-h">Simulation speed <small>vehicle movement</small></div>
+        <div class="seg wide" id="speed-seg"><button data-speed="0" aria-label="Pause">II</button><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button data-speed="8">8×</button></div>
+      </div>
+      <div class="pop-sec">
+        <div class="pop-h">Layers</div>
+        <label class="toggle"><span>Ambient traffic<small>Decorative cars, not backend data</small></span><span class="sw"><input type="checkbox" id="lyr-traffic" checked><i></i></span></label>
+        <label class="toggle"><span>Road graph<small>The C++ network and its distances</small></span><span class="sw"><input type="checkbox" id="lyr-graph"><i></i></span></label>
+        <label class="toggle"><span>Place labels</span><span class="sw"><input type="checkbox" id="lyr-labels" checked><i></i></span></label>
+      </div>
+      <div class="pop-sec last"><button class="btn sm" data-act="open-drawer" data-k="sim" id="open-sim"></button><p class="note">Scenarios, live feed and autopilot are demo tools. Incidents they create are marked <b>SIM</b>.</p></div>
+      <div class="pop-sec last about"><div class="pop-h">About</div><p class="note" id="about-text"></p></div>
+    </div>
+  </section>
+
+  <!-- MAIN NAVIGATION: the four main sections, plus analytics and the scanning mode -->
+  <nav id="dock" class="glass" aria-label="Main sections">
+    <button data-act="open-drawer" data-k="teams" data-dock="teams" title="Rescue Units"></button>
+    <button data-act="open-drawer" data-k="emergencies" data-dock="emergencies" title="Incidents"></button>
+    <button data-act="open-drawer" data-k="routes" data-dock="routes" title="Shortest Path"></button>
+    <button data-act="open-drawer" data-k="dispatch" data-dock="dispatch" title="Dispatch Centre"></button>
+    <i class="dock-sep"></i>
+    <button data-act="open-drawer" data-k="overview" data-dock="overview" title="Analytics and live operations"></button>
+    <button data-act="toggle-scan" id="scan-btn" title="Scanning mode: a blue beam sweeps the city and lights up buildings"></button>
+  </nav>
+
+  <aside id="inspector" class="card glass" hidden></aside>
+
+  <!-- BOTTOM LEFT: units and active missions -->
+  <section id="w-units" class="widget pos-bl"></section>
+
+  <!-- BOTTOM RIGHT: radar, camera modes, map controls -->
+  <section id="w-nav" class="widget pos-br">
+    <div class="nav-body glass">
+      <div class="nav-h">Camera</div>
+      <div class="cam-modes" id="cam-modes"></div>
+      <div class="nav-h">Map</div>
+      <div class="map-ctl" id="map-ctl">
+        <button class="icon-btn" data-map="in" title="Zoom in" aria-label="Zoom in"></button>
+        <button class="icon-btn" data-map="out" title="Zoom out" aria-label="Zoom out"></button>
+        <button class="icon-btn" data-map="north" title="Reset north" aria-label="Reset north"></button>
+        <button class="icon-btn" data-map="orbit" id="orbit-btn" title="Slow orbit" aria-label="Orbit"></button>
+        <button class="icon-btn" data-map="city" title="Whole city" aria-label="Whole city"></button>
+      </div>
+    </div>
+    <canvas id="radar" class="glass" aria-label="Radar overview"></canvas>
+  </section>
+
+  <!-- MISSION VIEW overlay -->
+  <div id="mission" hidden>
+    <div class="m-banner glass"><span class="m-tag"><i></i>Mission view</span><b id="m-title"></b><span id="m-state" class="m-state"></span><button class="btn sm" data-act="exit-mission" id="m-exit"></button></div>
+    <div class="m-strip glass"><div id="m-tele"></div><div class="m-cams" id="m-cams"></div></div>
+  </div>
+
+  <aside id="drawer" class="drawer glass" aria-label="Command centre"></aside>
+  <div id="toasts"></div>
+  <div id="modal-root"></div>
+
+  <div id="loading">
+    <div class="loading-inner">
+      <div class="brand big"><span class="brand-mark"></span><span class="brand-name">RescueAI</span></div>
+      <p class="loading-sub">Emergency Operations Centre · Faisalabad</p>
+      <div class="loading-bar"><i id="loading-fill"></i></div>
+      <p id="loading-step" class="loading-step">Starting…</p>
+      <div id="loading-error" hidden></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

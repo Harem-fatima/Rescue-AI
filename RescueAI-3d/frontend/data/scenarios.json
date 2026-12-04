@@ -1,0 +1,51 @@
+{
+  "scenarios": [
+    {
+      "id": "briefing",
+      "name": "Morning briefing",
+      "summary": "Five mixed incidents over about 40 seconds. A good first demo.",
+      "events": [
+        { "at": 0,  "type": 0, "location": 6, "severity": 4, "description": "Fire in a cloth-market storage unit; heavy smoke reported." },
+        { "at": 6,  "type": 1, "location": 5, "severity": 5, "description": "Collapsed pedestrian near the emergency entrance; cardiac arrest suspected." },
+        { "at": 14, "type": 2, "location": 2, "severity": 3, "description": "Two-vehicle collision at the junction; one lane blocked." },
+        { "at": 24, "type": 5, "location": 4, "severity": 3, "description": "Gas smell reported by several households." },
+        { "at": 38, "type": 1, "location": 1, "severity": 2, "description": "Elderly resident with fall injury, conscious." }
+      ]
+    },
+    {
+      "id": "monsoon",
+      "name": "Monsoon surge",
+      "summary": "Flooding and collapses across several districts at once. Tests prioritisation.",
+      "events": [
+        { "at": 0,  "type": 3, "location": 7, "severity": 4, "description": "Street flooding; water entering ground-floor homes." },
+        { "at": 4,  "type": 4, "location": 3, "severity": 5, "description": "Partial roof collapse of an old residential building; people trapped." },
+        { "at": 9,  "type": 2, "location": 0, "severity": 4, "description": "Bus slid off the wet road near the bazaar entrance." },
+        { "at": 15, "type": 3, "location": 4, "severity": 3, "description": "Underpass flooded; stalled vehicles." },
+        { "at": 22, "type": 1, "location": 2, "severity": 3, "description": "Electric shock injury during repair work." },
+        { "at": 30, "type": 6, "location": 1, "severity": 2, "description": "Fallen tree blocking the access road." }
+      ]
+    },
+    {
+      "id": "peak",
+      "name": "Evening peak hour",
+      "summary": "Dense traffic accidents and a fire at once; more incidents than free teams.",
+      "events": [
+        { "at": 0,  "type": 2, "location": 2, "severity": 4, "description": "Motorcycle and rickshaw collision at rush hour." },
+        { "at": 3,  "type": 0, "location": 0, "severity": 5, "description": "Electrical fire in a crowded market building." },
+        { "at": 7,  "type": 2, "location": 3, "severity": 3, "description": "Rear-end collision, minor injuries." },
+        { "at": 11, "type": 1, "location": 6, "severity": 4, "description": "Heat-stroke collapse in a queue." },
+        { "at": 16, "type": 5, "location": 7, "severity": 4, "description": "Suspected cylinder leak in a food stall cluster." },
+        { "at": 21, "type": 0, "location": 4, "severity": 3, "description": "Small shop fire, spreading to adjacent unit." }
+      ]
+    }
+  ],
+  "randomDescriptions": {
+    "Fire": ["Smoke seen from a commercial building.", "Fire reported in a residential block.", "Vehicle on fire at the roadside."],
+    "Medical": ["Person unconscious, breathing unclear.", "Severe chest pain reported.", "Injury during a fall, needs transport."],
+    "Road Accident": ["Collision with injuries.", "Overturned vehicle blocking the road.", "Pedestrian struck at a crossing."],
+    "Flood": ["Water level rising on the street.", "Drain overflow flooding shops."],
+    "Building Collapse": ["Wall collapse, people may be trapped.", "Partial structural failure reported."],
+    "Gas Leakage": ["Strong gas smell near a cylinder shop.", "Leak from a damaged pipeline."],
+    "Other": ["Hazard reported; responders requested.", "Fallen pole across the road."]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_note": "Coordinates [lng, lat] for the 8 backend locations, in the SAME ORDER as locationNames[] in Helpers.cpp. 'verified' = taken from a published source (Wikipedia). Others are best estimates: Shift+Click the map in the app to copy exact coordinates and paste them here.",
+  "center": [73.0791, 31.4187],
+  "locations": [
+    { "name": "Clock Tower",          "lng": 73.07914, "lat": 31.41867, "verified": true,  "kind": "landmark", "note": "Ghanta Ghar, centre of the eight bazaars" },
+    { "name": "D-Ground",             "lng": 73.0985,  "lat": 31.4105,  "verified": false, "kind": "district", "note": "Approximate" },
+    { "name": "Susan Road",           "lng": 73.1000,  "lat": 31.4330,  "verified": false, "kind": "road",     "note": "Approximate" },
+    { "name": "Madina Town",          "lng": 73.0620,  "lat": 31.4370,  "verified": false, "kind": "district", "note": "Approximate" },
+    { "name": "Jinnah Colony",        "lng": 73.0700,  "lat": 31.4020,  "verified": false, "kind": "district", "note": "Approximate" },
+    { "name": "Allied Hospital",      "lng": 73.08083, "lat": 31.44861, "verified": true,  "kind": "hospital", "note": "Jail Road (Wikipedia coordinates)" },
+    { "name": "DHQ Hospital",         "lng": 73.09444, "lat": 31.42083, "verified": true,  "kind": "hospital", "note": "Mall Road (Wikipedia coordinates)" },
+    { "name": "Ghulam Muhammad Abad", "lng": 73.0480,  "lat": 31.4300,  "verified": false, "kind": "district", "note": "Approximate" }
+  ]
+}
