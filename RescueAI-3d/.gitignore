@@ -1,0 +1,59 @@
+# Visual Studio user settings and caches
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.db-shm
+*.VC.db-wal
+*.opendb
+*.sdf
+*.opensdf
+ipch/
+
+# Visual Studio build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]RM/
+[Aa]RM64/
+out/
+build/
+
+# Compiler and linker output
+*.obj
+*.o
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.tlog/
+*.lastbuildstate
+*.recipe
+*.exe
+*.dll
+*.lib
+*.exp
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Editor and local environment files
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+
+# Keep source files, frontend assets, vendor libraries and license notices tracked.
